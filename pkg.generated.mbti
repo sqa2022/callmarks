@@ -10,6 +10,10 @@ pub fn audacity(Array[Clip], recording~ : String, channel? : Int32) -> String ra
 
 pub fn read_birdnet(String) -> Array[Detection] raise InvalidData
 
+pub fn read_csv(String, channel? : Int32) -> Array[Detection] raise InvalidData
+
+pub fn read_table(String) -> Array[Detection] raise InvalidData
+
 pub fn review(Array[Detection], min_confidence? : Double, gap_us? : Int64) -> Array[Clip] raise InvalidData
 
 // Errors

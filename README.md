@@ -54,6 +54,12 @@ The reader accepts plain TSV with a header, reordered columns, extra columns, a 
 
 A gap tolerance allows short pauses inside one review clip. Only the union of the detection windows contributes to `covered_us`. That duration measures coverage by the detector. It cannot tell you how long the bird sang.
 
+## BirdNET CSV
+
+Use `read_csv(text)` for `BirdNET_CombinedTable.csv` and individual CSV exports. The reader accepts Start (s), End (s), Scientific name, Confidence and File in any order. File-relative times are preserved. A Channel column takes precedence over the optional `channel` argument (default 1). Commas and doubled quotes are supported inside quoted fields. Each record must fit on one physical line.
+
+`read_table(text)` selects the Raven reader for a tab-separated header and CSV otherwise. Both readers reject malformed rows with a physical line number.
+
 ## Format references
 
 - [BirdNET Analyzer’s description of the combined Raven table](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/docs/usage/gui.rst)
