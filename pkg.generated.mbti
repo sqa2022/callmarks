@@ -1,0 +1,44 @@
+// Generated file, DON'T EDIT IT
+package "sqa2022/callmarks"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn review(Array[Detection], min_confidence? : Double, gap_us? : Int64) -> Array[Clip] raise InvalidData
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror InvalidData {
+  BadWindow(Int32)
+  BadOption(String)
+  BadTable(Int32, String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Clip {
+  recording : String
+  channel : Int32
+  species : String
+  start_us : Int64
+  end_us : Int64
+  peak : Double
+  covered_us : Int64
+  rows : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Detection {
+  recording : String
+  channel : Int32
+  species : String
+  start_us : Int64
+  end_us : Int64
+  confidence : Double
+}
+
+// Type aliases
+
+// Traits
