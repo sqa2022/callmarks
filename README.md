@@ -1,26 +1,62 @@
 # Callmarks
 
-**Turn overlapping wildlife detections into listening intervals.**
+[![MoonBit checks](https://github.com/sqa2022/callmarks/actions/workflows/stable_check.yml/badge.svg)](https://github.com/sqa2022/callmarks/actions/workflows/stable_check.yml)
 
-A detector flags a great tit at 0–3 s and again at 2–5 s. A reviewer can listen once, for five seconds. Callmarks keeps both row indices, the highest score and the time covered by at least one window.
+**Review bird sound detections on the right recording and the right clock.**
 
-## Run the example
+BirdNET Analyzer’s combined Raven table uses one clock across recordings. An observation at 62 seconds can belong at second 2 of the next file. Callmarks reads the per-file offset, coalesces overlapping windows and exports a label track for a single recording and channel.
 
-Install [MoonBit](https://www.moonbitlang.com/download), clone this repository and run from its root.
+## Try it
+
+With a [MoonBit toolchain](https://www.moonbitlang.com/download), run these commands from the repository root.
 
 ```sh
-moon check
+moon check --deny-warn
 moon build
 moon test
 moon run cmd/main
 ```
 
-The demo prints `Parus major  2 windows  5000000 us covered`. The example uses invented detection rows. No recording or model is required.
+The [example](cmd/main/main.mbt) uses invented rows in the BirdNET Raven format. The second recording starts a minute into the combined timeline. Its two high-scoring great tit windows start at seconds 62 and 64. Run the demo to get the following tab-separated line for `pond.wav`.
 
-## Interval semantics
+```text
+2.000000	7.000000	Parus major
+```
 
-The library groups by recording, channel and exact species name. It sorts a separate array of indices, then merges overlapping or touching windows in each group. The cost is O(n log n) time and O(n) memory. Input order is preserved in the original array. The output carries the indices in chronological order, with ties resolved by input position.
+The two three-second windows overlap by one second, so the listener reviews five seconds. A low-confidence blackbird window is excluded. The first recording is left on its own timeline.
 
-Times are integer microseconds. An optional gap allows silent pauses inside a listening interval. These pauses are excluded from `covered_us`. A detection window describes a region worth reviewing. Its length says nothing about how long the bird actually sang.
+## Library
 
-MIT licensed.
+Use `sqa2022/callmarks` in a source checkout. The example package shows the import. This is an early version. There is no audio processing or network dependency.
+
+```moonbit
+let rows = @callmarks.read_birdnet(table)
+let clips = @callmarks.review(rows, min_confidence=0.5, gap_us=250000L)
+let text = @callmarks.audacity(clips, recording="pond.wav", channel=1)
+```
+
+The caller supplies a table string and handles `InvalidData`. Write the resulting string as UTF-8 and import it as a standard label track in Audacity.
+
+| Field | Meaning |
+| --- | --- |
+| Begin Path | Recording key, matched literally after trimming |
+| Channel | Positive channel number, starting at one |
+| Scientific Name | Exact species key and output text |
+| Begin Time (s), End Time (s) | Their difference gives the duration |
+| File Offset (s) | Start time within the recording |
+| Confidence | Finite score between zero and one, inclusive |
+
+The reader accepts plain TSV with a header, reordered columns, extra columns, a leading BOM and LF or CRLF endings. Use decimal seconds with up to six fractional digits. Malformed input raises a line-numbered error. Quoted cells with embedded tabs or newlines are outside this format.
+
+## Counting time
+
+`review` validates every window and filters on an inclusive score cutoff. It groups by recording, channel and exact species name, sorting an array of indices in O(n log n) time with O(n) memory. The original rows stay in place. Each clip retains zero-based row indices in chronological order and its peak score.
+
+A gap tolerance allows short pauses inside one review clip. Only the union of the detection windows contributes to `covered_us`. That duration measures coverage by the detector. It cannot tell you how long the bird sang.
+
+## Format references
+
+- [BirdNET Analyzer’s description of the combined Raven table](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/docs/usage/gui.rst)
+- [Audacity standard text labels](https://manual.audacityteam.org/man/importing_and_exporting_labels.html)
+
+[MIT license](LICENSE)

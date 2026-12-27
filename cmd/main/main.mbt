@@ -1,27 +1,18 @@
 ///|
+/// The second recording starts a minute into BirdNET's combined timeline.
 fn main {
-  let raw : Array[@callmarks.Detection] = [
-    {
-      recording: "dawn.wav",
-      channel: 1,
-      species: "Parus major",
-      start_us: 0L,
-      end_us: 3000000L,
-      confidence: 0.79,
-    },
-    {
-      recording: "dawn.wav",
-      channel: 1,
-      species: "Parus major",
-      start_us: 2000000L,
-      end_us: 5000000L,
-      confidence: 0.92,
-    },
-  ]
-  let clips = @callmarks.review(raw) catch { _ => abort("invalid example") }
-  for c in clips {
+  let table = "Begin Path\tChannel\tScientific Name\tBegin Time (s)\tEnd Time (s)\tFile Offset (s)\tConfidence\n" +
+    "dawn.wav\t1\tParus major\t1\t4\t1\t0.94\n" +
+    "pond.wav\t1\tParus major\t62\t65\t2\t0.77\n" +
+    "pond.wav\t1\tParus major\t64\t67\t4\t0.91\n" +
+    "pond.wav\t1\tTurdus merula\t67\t70\t7\t0.33\n"
+  try {
+    let raw = @callmarks.read_birdnet(table)
+    let intervals = @callmarks.review(raw, min_confidence=0.5)
     println(
-      "\{c.species}  \{c.rows.length()} windows  \{c.covered_us} us covered",
+      @callmarks.audacity(intervals, recording="pond.wav").trim_end(chars="\n"),
     )
+  } catch {
+    _ => abort("invalid example")
   }
 }
