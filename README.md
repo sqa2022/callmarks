@@ -72,7 +72,7 @@ The caller supplies a table string and handles `InvalidData`. Write the resultin
 | File Offset (s) | Start time within the recording |
 | Confidence | Finite score between zero and one, inclusive |
 
-The reader accepts plain TSV with a header, reordered columns, extra columns, a leading BOM and LF or CRLF endings. Use decimal seconds with up to six fractional digits. Malformed input raises a line-numbered error. Quoted cells with embedded tabs or newlines are outside this format.
+The reader accepts a TSV header, reordered and extra columns, a leading BOM and LF or CRLF endings. It decodes doubled quotes in quoted cells, including recording paths. A quoted metadata field may contain a tab. Recording and species keys cannot contain tabs because they are written to tab-separated output. Each record must fit on a single line. Use decimal seconds with up to six fractional digits. Malformed input raises a line-numbered error.
 
 ## Counting time
 
@@ -109,6 +109,7 @@ For ten minutes of review, call `fit_budget(rows, limit_us=600000000L)`. The res
 ## Format references
 
 - [BirdNET Analyzer’s description of the combined Raven table](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/docs/usage/gui.rst)
+- [BirdNET Analyzer’s Raven export columns and writer](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/birdnet_analyzer/analyze/core.py#L1204-L1244)
 - [Audacity standard text labels](https://manual.audacityteam.org/man/importing_and_exporting_labels.html)
 
 [MIT license](LICENSE)

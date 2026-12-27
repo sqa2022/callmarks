@@ -2,6 +2,32 @@
 let head = "Scientific Name\tChannel\tBegin Path\tFile Offset (s)\tEnd Time (s)\tBegin Time (s)\tConfidence\n"
 
 ///|
+test "full Raven export resolves to the same local window as a quoted CSV" {
+  let raven = "\u{FEFF}\"Selection\"\tBegin Time (s)\tEnd Time (s)\tCommon Name\tScientific Name\tSpecies Code\tConfidence\tView\tChannel\tFile Offset (s)\tLow Freq (Hz)\tHigh Freq (Hz)\tBegin Path\r\n" +
+    "1\t62.25\t65.25\t\"Great\tTit\"\tParus major\tgretit1\t0.81\tSpectrogram 1\t1\t2.25\t0\t10000\t\"湿地, \"\"north\"\".wav\"\r\n"
+  let csv = "Start (s),End (s),Scientific name,Common name,Confidence,File\n" +
+    "2.25,5.25,Parus major,Great Tit,0.81,\"湿地, \"\"north\"\".wav\"\n"
+  let rows = @callmarks.read_table(raven)
+  assert_eq(rows, @callmarks.read_table(csv))
+  assert_eq(
+    @callmarks.audacity(
+      @callmarks.review(rows),
+      recording="湿地, \"north\".wav",
+    ),
+    "2.250000\t5.250000\tParus major\n",
+  )
+}
+
+///|
+test "Raven rejects invalid quoting and tabs in a recording key" {
+  for file in ["\"open", "a\"b", "\"file\"x", "\"a\tb.wav\""] {
+    let table = head + "\njay\t1\t" + file + "\t0\t3\t0\t0.8"
+    let result = Ok(@callmarks.read_birdnet(table)) catch { e => Err(e) }
+    assert_true(result is Err(@callmarks.BadTable(3, _)))
+  }
+}
+
+///|
 test "combined Raven table uses the local file clock without merging across recorders" {
   let text = "\u{FEFF}" +
     head +

@@ -1,9 +1,10 @@
 ///|
 /// A record must occupy one physical line. Double quotes inside a quoted
 /// field are escaped by doubling them. Preserve literal spaces inside paths.
-fn csv_fields(
+fn delimited_fields(
   line : StringView,
   row : Int32,
+  separator : Char,
 ) -> Array[String] raise InvalidData {
   let fields : Array[String] = []
   let field = StringBuilder()
@@ -17,7 +18,7 @@ fn csv_fields(
       } else {
         field.write_char(ch)
       }
-    } else if ch == ',' {
+    } else if ch == separator {
       fields.push(field.to_string())
       field.reset()
       closed = false
@@ -58,7 +59,8 @@ pub fn read_csv(
       continue
     }
     if header.is_empty() {
-      for i, key in csv_fields(line.trim_start(chars="\u{FEFF}"), row) {
+      for
+        i, key in delimited_fields(line.trim_start(chars="\u{FEFF}"), row, ',') {
         let k = key.trim().to_owned()
         if header.contains(k) {
           raise BadTable(row, "duplicate column \{k}")
@@ -75,7 +77,7 @@ pub fn read_csv(
       }
       continue
     }
-    let f = csv_fields(line, row)
+    let f = delimited_fields(line, row, ',')
     guard f.length() == header.length() else {
       raise BadTable(row, "wrong number of fields")
     }

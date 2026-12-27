@@ -50,7 +50,12 @@ pub fn read_birdnet(table : String) -> Array[Detection] raise InvalidData {
     if line.trim().is_empty() {
       continue
     }
-    let fields = line.split("\t").to_array()
+    let record = if width == 0 {
+      line.trim_start(chars="\u{FEFF}")
+    } else {
+      line
+    }
+    let fields = delimited_fields(record, row, '\t')
     if width == 0 {
       width = fields.length()
       for i, name in fields {
@@ -70,9 +75,9 @@ pub fn read_birdnet(table : String) -> Array[Detection] raise InvalidData {
     guard fields.length() == width else {
       raise BadTable(row, "wrong number of fields")
     }
-    let start = parse_time(fields[headers["File Offset (s)"]], row)
-    let a = parse_time(fields[headers["Begin Time (s)"]], row)
-    let b = parse_time(fields[headers["End Time (s)"]], row)
+    let start = parse_time(fields[headers["File Offset (s)"]][:], row)
+    let a = parse_time(fields[headers["Begin Time (s)"]][:], row)
+    let b = parse_time(fields[headers["End Time (s)"]][:], row)
     guard b > a && start <= 9223372036854775807L - (b - a) else {
       raise BadTable(row, "invalid duration")
     }
