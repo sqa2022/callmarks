@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Callmarks · 鸟鸣复听标注</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:30px 5% 60px;font:16px/1.65 "Microsoft YaHei",Arial,sans-serif;background:white;color:#111}
+h1{font:600 44px/1.15 Georgia,serif;letter-spacing:-1px;margin:0}h2{font-size:18px;margin:0}p{margin:7px 0 15px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:10px 0 20px;border-bottom:2px solid}small,footer,.caption{font-size:14px}
+section{margin-top:25px}details{margin-top:14px}summary,button,.btn{cursor:pointer}button,.btn,select,input{font:inherit;border:1px solid #111;border-radius:4px;padding:8px 12px;background:white;color:inherit;min-height:43px;max-width:100%}
+button:hover,.btn:hover{background:#eee}button.primary{background:#111;color:white}button:disabled{opacity:.37;cursor:default}button.primary:enabled:hover{background:#333}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.btn:focus-within{outline:2px solid;outline-offset:3px}
+textarea,pre{font:14px/1.65 Consolas,monospace;background:#f8f8f8;display:block;overflow:auto;white-space:pre;margin:10px 0 0;padding:15px;width:100%;border:1px solid #aaa}textarea{resize:vertical;height:180px;tab-size:8}
+.settings{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr;gap:18px;margin-top:18px}.settings label{font-size:14px;min-width:0}.settings input,select{display:block;width:100%;font-size:16px;margin-top:4px}
+section.results{border-top:1px solid;margin-top:26px;padding-top:24px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #bbb;padding:12px 8px}th{font-size:14px}td:first-child,th:first-child{text-align:left;padding-left:0}
+td:first-child{font:italic 19px Georgia,serif}#help{background:#f6f6f6;border-left:3px solid;padding:12px 16px;margin:20px 0 0;font-size:15px}
+[hidden]{display:none!important}#error{font-weight:bold;overflow-wrap:anywhere}footer{border-top:1px solid;margin-top:38px;padding-top:16px}a{color:inherit}pre.license{max-height:250px;white-space:pre-wrap}#source{overflow-wrap:anywhere}
+@media(max-width:670px){body{padding:20px 5%}.settings{grid-template-columns:1fr 1fr}.settings label:first-child{grid-column:1/-1}h1{font-size:36px}button,.btn,td,th{font-size:14px}td:first-child{font-size:17px}}
+</style></head>
+<body>
+<header><div><h1>Callmarks</h1><div style="margin-top:6px">鸟鸣复听标注</div></div><small>在本机处理 · 无需联网</small></header>
+<section><div class="row"><h2 id="source">示例录音</h2><div class="row"><button id="reset">恢复示例</button><label class="btn">打开检测表<input id="file" type="file" accept=".txt,.tsv,.csv,text/csv,text/plain,text/tab-separated-values"></label></div></div>
+<p class="caption">打开 BirdNET 的 Raven 合并表或 CSV 文件，也可以在下方粘贴表格。无需导入音频。</p>
+<details id="inputDetails"><summary>查看或编辑检测表</summary><textarea id="input" aria-label="BirdNET 检测表" wrap="off" spellcheck="false"></textarea></details>
+<div class="settings">
+<label>录音与声道<select id="track"></select></label>
+<label>最低置信度<input id="cut" type="number" value="0.5" min="0" max="1" step="any"></label>
+<label>允许间隔（毫秒）<input id="gap" type="number" value="0" min="0" max="2147483647" step="1"></label></div>
+<details><summary>按复听时间选阈值</summary>
+<p class="caption">合计所有录音，按声道分别计时。重叠鸟种只听一次，不计间隔内的停顿。</p>
+<div class="row"><label>可用秒数 <input id="seconds" type="number" min="0" step="1" value="5" style="width:8em"></label>
+<button id="fit">计算并应用阈值</button></div><p id="fitResult" aria-live="polite"></p></details>
+<p id="error" role="alert" hidden></p><p id="help">示例中，第二段录音从合并时间轴的第 60 秒开始。两次大山雀检测在总表中分别从第 62 和 64 秒开始，换算到 pond.wav 后，合并为第 2 至 7 秒的一条标注。</p></section>
+<section class="results"><div class="row"><h2 id="count" aria-live="polite">复听片段</h2><div class="row"><button id="log" disabled>导出全部录音复听表</button><button class="primary" id="save" disabled>下载 Audacity 标签</button></div></div>
+<div style="overflow:auto"><table id="list"><thead><tr><th>鸟种学名</th><th>起点（秒）</th><th>终点（秒）</th><th>片段时长（秒）</th></tr></thead><tbody id="rows"></tbody></table></div><p id="more" class="caption"></p>
+<details><summary>查看标签文本</summary><pre id="labels"></pre></details>
+<p class="caption">在 Audacity 中打开对应录音，再选择“文件 → 导入 → 标签”。片段时长包含允许间隔内的停顿，不能据此推断鸟实际鸣叫了多久。</p></section>
+<footer>Callmarks 0.1.0 · <a href="https://github.com/sqa2022/callmarks" target="_blank" rel="noopener noreferrer">源代码</a> · 示例数据为模拟记录。<details><summary>软件许可</summary><pre class="license">@LICENSE@</pre></details></footer>
+<script>
+"use strict";
+const cm=(()=>{
+@LIB@
+})();
+const $=id=>document.getElementById(id), sample=@EXAMPLE@;
+let tracks=[], labels='', timer;
+function clearResults(){
+ $('log').disabled=true;$('fitResult').textContent='';$('rows').replaceChildren();$('labels').textContent='';$('list').hidden=true;
+ $('help').hidden=true;$('error').hidden=true;$('save').disabled=true;
+ $('count').textContent='复听片段';$('more').textContent='';labels='';
+}
+function error(s){
+ clearResults();$('error').hidden=false;
+ $('error').textContent=String(s).replace(/^!(\d+) /,(_,n)=>Number(n)?'检测表第 '+n+' 行有误，':'参数有误，');
+}
+function refresh(){
+ clearResults();if(!tracks.length){error('请检查表头和检测记录。');return}
+ let [n,file]=tracks[Number($('track').value)],cut=$('cut').valueAsNumber,gap=$('gap').valueAsNumber;
+ if(!Number.isFinite(cut)||cut<0||cut>1||!Number.isInteger(gap)||gap<0||gap>2147483647){error('置信度应在 0 到 1 之间，允许间隔应为非负的整数毫秒。');return}
+ const result=cm.render($('input').value,file,Number(n),cut,gap);
+ if(result.startsWith('!')){error(result);return}
+ $('log').disabled=false;labels=result;const lines=labels?labels.trimEnd().split('\n'):[];
+ $('help').hidden=!($('input').value===sample && file==='pond.wav' && n==='1' && cut===0.5 && gap===0);
+ $('count').textContent=lines.length?'复听片段 · '+lines.length+' 条':'没有达到阈值的标注';
+ $('list').hidden=!lines.length;$('save').disabled=!lines.length;
+ for(const line of lines.slice(0,200)){
+   const [a,b,name]=line.split('\t'),tr=document.createElement('tr');
+   for(const value of [name,a,b,(Number(b)-Number(a)).toFixed(6)]){
+      const cell=document.createElement('td');cell.textContent=value;tr.append(cell)
+   }
+   $('rows').append(tr);
+ }
+ $('more').textContent=lines.length>200?'页面预览前 200 条，下载文件包含全部标注。':'';
+ $('labels').textContent=lines.slice(0,200).join('\n');
+}
+function load(){
+ clearTimeout(timer);clearResults();const text=$('input').value,prev=$('track').selectedOptions[0]?.textContent;
+ $('track').replaceChildren();tracks=[];
+ const result=cm.recordings(text);
+ if(result.startsWith('!')){error(result);return}
+ if(result)tracks=result.trimEnd().split('\n').map(t=>t.split('\t'));
+ for(const [i,[channel,file]] of tracks.entries()){
+  const opt=new Option(file+' · 声道 '+channel,String(i));$('track').add(opt);
+  if((text===sample && file==='pond.wav' && channel==='1')||(text!==sample && opt.textContent===prev))opt.selected=true;
+ }
+ refresh();
+}
+function reset(){
+ $('source').textContent='示例录音';$('cut').value='0.5';$('gap').value='0';
+ $('seconds').value='5';$('input').value=sample;$('file').value='';load();
+}
+$('reset').onclick=reset;$('input').oninput=()=>{
+ clearTimeout(timer);clearResults();tracks=[];$('track').replaceChildren();
+ $('source').textContent='自定义检测表';timer=setTimeout(load,180)
+};
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{let text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if($('file').files[0]!==f)return;$('input').value=text;$('source').textContent=f.name;load()}
+ catch{error('文件读取失败，请选择 UTF-8 编码的 Raven 表或 CSV 文件。')}
+};
+for(const id of ['track','cut','gap'])$(id).oninput=refresh;
+function download(text,name){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+$('fit').onclick=()=>{
+ const limit=$('seconds').valueAsNumber;
+ if(!Number.isInteger(limit)||limit<0||limit>2147483647){$('fitResult').textContent='请填写非负整数秒。';return}
+ if(!tracks.length){$('fitResult').textContent='请先导入有效检测表。';return}
+ const result=cm.budget($('input').value,limit);
+ if(result.startsWith('!')){error(result);return}
+ if(!result){$('fitResult').textContent='没有符合该时长的非空方案，已保留原阈值。';return}
+ const [score,us,count]=result.trim().split('\t');
+ $('cut').value=score;$('gap').value='0';refresh();
+ $('fitResult').textContent='阈值 '+score+'，保留 '+count+' 个检测窗口，共 '+(Number(us)/1000000)+' 秒。允许间隔已设为 0。'
+};
+$('seconds').oninput=()=>{$('fitResult').textContent=''};
+$('log').onclick=()=>{
+ const log=cm.logbook($('input').value,$('cut').valueAsNumber,$('gap').valueAsNumber);
+ if(log.startsWith('!')){error(log);return}
+ download(log,'callmarks.tsv')
+};
+$('save').onclick=()=>{
+ if(!labels)return;const [channel,file]=tracks[Number($('track').value)];
+ download(labels,file.split(/[\\/]/).pop().replace(/[<>:"|?*]/g,'_')+'.ch'+channel+'.txt')
+};
+reset();
+</script></body></html>

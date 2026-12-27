@@ -25,6 +25,17 @@ The [example](cmd/main/main.mbt) uses invented rows in the BirdNET Raven format.
 
 The two three-second windows overlap by one second, so the listener reviews five seconds. A low-confidence blackbird window is excluded. The first recording is left on its own timeline.
 
+## Offline browser tool
+
+Run the following from the checkout root with Node.js 20 or later. If the toolchain lives in a custom directory, pass its core library directory to the second command.
+
+```sh
+moon build --target js --release bridge
+node tools/build-web.mjs
+```
+
+Open `_build/Callmarks.html` in a browser. The Chinese interface accepts a file or pasted table, lists recording/channel pairs and previews the first 200 labels. Use the time-budget control to set a threshold for the whole batch. Download a full Audacity track for the selected recording or one TSV log for all recordings. All processing runs locally. The generated file embeds the converter, example and license notices.
+
 ## Convert a local file
 
 The command-line tool uses Node.js 20 or later and the MoonBit JS backend. It has no npm dependencies.
