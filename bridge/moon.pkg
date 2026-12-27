@@ -1,0 +1,5 @@
+import {
+  "sqa2022/callmarks",
+}
+
+pkgtype(kind: "foreign_library")

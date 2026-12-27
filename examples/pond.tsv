@@ -1,0 +1,5 @@
+Begin Path	Channel	Scientific Name	Begin Time (s)	End Time (s)	File Offset (s)	Confidence
+dawn.wav	1	Parus major	1	4	1	0.94
+pond.wav	1	Parus major	62	65	2	0.77
+pond.wav	1	Parus major	64	67	4	0.91
+pond.wav	1	Turdus merula	67	70	7	0.33

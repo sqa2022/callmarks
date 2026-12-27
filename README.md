@@ -25,6 +25,21 @@ The [example](cmd/main/main.mbt) uses invented rows in the BirdNET Raven format.
 
 The two three-second windows overlap by one second, so the listener reviews five seconds. A low-confidence blackbird window is excluded. The first recording is left on its own timeline.
 
+## Convert a local file
+
+The command-line tool uses Node.js 20 or later and the MoonBit JS backend. It has no npm dependencies.
+
+```sh
+moon build --target js --release bridge
+node tools/callmarks.mjs tracks examples/pond.tsv
+node tools/callmarks.mjs labels examples/pond.tsv --recording pond.wav --cutoff 0.5
+node tools/callmarks.mjs log examples/pond.tsv --gap-ms 250
+node tools/callmarks.mjs budget examples/pond.tsv --seconds 5
+node tools/test-cli.mjs
+```
+
+Use a UTF-8 terminal or redirect stdout to a UTF-8 file. A dash as the input path reads stdin. A missing recording, invalid option or malformed table writes diagnostics to stderr and exits with status 1. A valid track whose detections fall below the cutoff yields an empty label file.
+
 ## Library
 
 Use `sqa2022/callmarks` in a source checkout. The example package shows the import. This is an early version. There is no audio processing or network dependency.

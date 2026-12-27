@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "sqa2022/callmarks/bridge"
+
+// Values
+pub fn budget(String, Int32) -> String
+
+pub fn logbook(String, Double, Int32) -> String
+
+pub fn recordings(String) -> String
+
+pub fn render(String, String, Int32, Double, Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

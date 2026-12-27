@@ -17,4 +17,6 @@ jobs:
       - run: moon test
       - run: moon test --target js
       - run: moon run cmd/main
+      - run: moon build --target js --release bridge
+      - run: node tools/test-cli.mjs
       - run: moon fmt && git diff --exit-code
