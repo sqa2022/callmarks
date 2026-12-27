@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn agreement(Array[Detection], Array[Mark], recording~ : String, species~ : String, channel? : Int32, min_confidence? : Double) -> Agreement raise InvalidData
+
 pub fn audacity(Array[Clip], recording~ : String, channel? : Int32) -> String raise InvalidData
 
 pub fn excerpt(Array[Mark], from_us~ : Int64, to_us~ : Int64) -> String raise InvalidData
@@ -31,6 +33,15 @@ pub(all) suberror InvalidData {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Agreement {
+  shared_us : Int64
+  detected_only_us : Int64
+  marked_only_us : Int64
+  points_covered : Int32
+  points_missed : Int32
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Clip {
   recording : String
