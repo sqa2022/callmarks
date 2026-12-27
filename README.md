@@ -43,6 +43,16 @@ Select a track and choose **打开本地 WAV**. Check the directory if several r
 
 The player reads the RIFF headers and the selected byte range from a local file. It accepts 16- and 24-bit integer PCM WAV (format code 1, 8–96 kHz). Each preview is limited to 32 MiB of interleaved data and 8,388,608 frames. For longer selections, use the exported labels in Audacity. The tests generate short multichannel buffers in memory and require no sound device.
 
+### Check the original samples
+
+After building the HTML, save [BirdNET Analyzer's example recording](https://github.com/birdnet-team/BirdNET-Analyzer/blob/c9f99fa4e0f9bcaf4db7b55a1907e11e85013737/example/soundscape.wav) outside the checkout. Run the following optional check with Python 3 and Node.js.
+
+```sh
+python tools/verify-soundscape.py /path/to/soundscape.wav
+```
+
+The test constructs a Raven table with 120 one-second selections on a clock starting at second 60. It converts them to local labels, reads each excerpt through the bundled player and compares the concatenated PCM bytes with Python's `wave` reader. All 5,760,000 samples matched on this 48 kHz mono file. The recording is real. The test labels are synthetic and measure timing only. No audio is bundled or uploaded.
+
 ## Convert a local file
 
 The command-line tool uses Node.js 20 or later and the MoonBit JS backend. It has no npm dependencies.
