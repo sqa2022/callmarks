@@ -8,7 +8,11 @@ import {
 // Values
 pub fn audacity(Array[Clip], recording~ : String, channel? : Int32) -> String raise InvalidData
 
+pub fn excerpt(Array[Mark], from_us~ : Int64, to_us~ : Int64) -> String raise InvalidData
+
 pub fn listen(Array[Clip], recording~ : String, length_us~ : Int64, channel? : Int32, before_us? : Int64, after_us? : Int64) -> Array[Passage] raise InvalidData
+
+pub fn read_audacity(String) -> Array[Mark] raise InvalidData
 
 pub fn read_birdnet(String) -> Array[Detection] raise InvalidData
 
@@ -47,6 +51,13 @@ pub(all) struct Detection {
   start_us : Int64
   end_us : Int64
   confidence : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Mark {
+  start_us : Int64
+  end_us : Int64
+  text : String
 }
 
 #derive(Eq, @debug.Debug)
