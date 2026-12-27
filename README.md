@@ -32,9 +32,16 @@ Run the following from the checkout root with Node.js 20 or later. If the toolch
 ```sh
 moon build --target js --release bridge
 node tools/build-web.mjs
+node tools/test-wav.mjs
 ```
 
 Open `_build/Callmarks.html` in a browser. The Chinese interface accepts a file or pasted table, lists recording/channel pairs and previews the first 200 labels. Use the time-budget control to set a threshold for the whole batch. Download a full Audacity track for the selected recording or one TSV log for all recordings. All processing runs locally. The generated file embeds the converter, example and license notices.
+
+### Hear a detection
+
+Select a track and choose **打开本地 WAV**. Check the directory if several recordings share the same filename. The browser can only verify the base name, channel and time bounds. Click **波形** on a row to see its peak-scaled waveform, then **播放片段** to hear just that channel. Choose **停止** to stop. The label export works with or without audio.
+
+The player reads the RIFF headers and the selected byte range from a local file. It accepts 16- and 24-bit integer PCM WAV (format code 1, 8–96 kHz). Each preview is limited to 32 MiB of interleaved data and 8,388,608 frames. For longer selections, use the exported labels in Audacity. The tests generate short multichannel buffers in memory and require no sound device.
 
 ## Convert a local file
 
@@ -53,7 +60,7 @@ Use a UTF-8 terminal or redirect stdout to a UTF-8 file. A dash as the input pat
 
 ## Library
 
-Use `sqa2022/callmarks` in a source checkout. The example package shows the import. This is an early version. There is no audio processing or network dependency.
+Use `sqa2022/callmarks` in a source checkout. The example package shows the import. The library works on tables and times. The browser handles local audio access.
 
 ```moonbit
 let rows = @callmarks.read_birdnet(table)
@@ -89,6 +96,8 @@ Use `read_csv(text)` for `BirdNET_CombinedTable.csv` and individual CSV exports.
 ## Listen once across species
 
 `listen(clips, recording="pond.wav", length_us=60000000L, before_us=500000L, after_us=1000000L)` produces a playback queue. It adds context within the file bounds and combines passages that overlap or touch, even for different species. Each passage keeps indices into the original clips for display. An event extending beyond the known recording length is reported as an error.
+
+`frame_range(start_us=2000000L, end_us=7000000L, sample_rate=48000, frames=480000)` returns `(96000, 336000)`. The start frame is included and the stop frame is excluded. To keep every intersecting frame, fractional starts round down and fractional ends round up.
 
 ## Reuse manual annotations
 

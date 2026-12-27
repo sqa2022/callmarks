@@ -73,3 +73,21 @@ pub fn budget(table : String, seconds : Int32) -> String {
     e => failure(e)
   }
 }
+
+///|
+#export_name("frames")
+pub fn frames(label : String, rate : Int32, count : Int32) -> String {
+  try {
+    let marks = @callmarks.read_audacity(label)
+    guard marks.length() == 1 else { return "!0 select one label" }
+    let (first, stop) = @callmarks.frame_range(
+      start_us=marks[0].start_us,
+      end_us=marks[0].end_us,
+      sample_rate=rate,
+      frames=count,
+    )
+    "\{first}\t\{stop}"
+  } catch {
+    e => failure(e)
+  }
+}

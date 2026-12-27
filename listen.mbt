@@ -54,3 +54,24 @@ pub fn listen(
   }
   out
 }
+
+///|
+/// The smallest half-open range of audio frames covering a time interval.
+/// Indices count frames from zero, regardless of the number of channels.
+/// Reject cuts outside the recording before multiplying by sample_rate.
+pub fn frame_range(
+  start_us~ : Int64,
+  end_us~ : Int64,
+  sample_rate~ : Int32,
+  frames~ : Int32,
+) -> (Int32, Int32) raise InvalidData {
+  guard sample_rate > 0 && frames > 0 else { raise BadOption("audio format") }
+  let rate = sample_rate.to_int64()
+  let limit = frames.to_int64() * 1000000L / rate
+  guard start_us >= 0L && start_us < end_us && end_us <= limit else {
+    raise BadOption("audio interval")
+  }
+  let first = start_us * rate / 1000000L
+  let stop = (end_us * rate + 999999L) / 1000000L
+  (first.to_int(), stop.to_int())
+}

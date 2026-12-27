@@ -17,6 +17,7 @@ with zipfile.ZipFile(archive) as bundle, tempfile.TemporaryDirectory() as out:
     missing = {
         "LICENSE", "README.md", "moon.mod", "moon.pkg", "cmd/main/main.mbt",
         "examples/pond.tsv", "tools/callmarks.mjs", "web/index.template.html",
+        "web/wav.js", "web/player.js",
     } - names
     permitted = re.compile(
         r"(?:(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.(?:mbt|mbti)|"

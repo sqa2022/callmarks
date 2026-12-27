@@ -15,6 +15,9 @@ section.results{border-top:1px solid;margin-top:26px;padding-top:24px}table{widt
 td:first-child{font:italic 19px Georgia,serif}#help{background:#f6f6f6;border-left:3px solid;padding:12px 16px;margin:20px 0 0;font-size:15px}
 [hidden]{display:none!important}#error{font-weight:bold;overflow-wrap:anywhere}footer{border-top:1px solid;margin-top:38px;padding-top:16px}a{color:inherit}pre.license{max-height:250px;white-space:pre-wrap}#source{overflow-wrap:anywhere}
 @media(max-width:670px){body{padding:20px 5%}.settings{grid-template-columns:1fr 1fr}.settings label:first-child{grid-column:1/-1}h1{font-size:36px}button,.btn,td,th{font-size:14px}td:first-child{font-size:17px}}
+#audioBox{margin:18px 0 6px;border:1px solid #bbb;padding:12px 15px}#audioStatus,#clip{overflow-wrap:anywhere}
+#wave{display:block;width:100%;height:96px;margin:12px 0}#rows button{min-height:32px;padding:3px 10px;font-size:14px}
+input[type=file]{min-height:0;padding:0;border:0}
 </style></head>
 <body>
 <header><div><h1>Callmarks</h1><div style="margin-top:6px">鸟鸣复听标注</div></div><small>在本机处理 · 无需联网</small></header>
@@ -31,7 +34,14 @@ td:first-child{font:italic 19px Georgia,serif}#help{background:#f6f6f6;border-le
 <button id="fit">计算并应用阈值</button></div><p id="fitResult" aria-live="polite"></p></details>
 <p id="error" role="alert" hidden></p><p id="help">示例中，第二段录音从合并时间轴的第 60 秒开始。两次大山雀检测在总表中分别从第 62 和 64 秒开始，换算到 pond.wav 后，合并为第 2 至 7 秒的一条标注。</p></section>
 <section class="results"><div class="row"><h2 id="count" aria-live="polite">复听片段</h2><div class="row"><button id="log" disabled>导出全部录音复听表</button><button class="primary" id="save" disabled>下载 Audacity 标签</button></div></div>
-<div style="overflow:auto"><table id="list"><thead><tr><th>鸟种学名</th><th>起点（秒）</th><th>终点（秒）</th><th>片段时长（秒）</th></tr></thead><tbody id="rows"></tbody></table></div><p id="more" class="caption"></p>
+<div id="audioBox" hidden>
+<div class="row"><label class="btn">打开本地 WAV<input id="audioFile" type="file" accept=".wav,audio/wav"></label><small>可选 · 16 或 24 位 PCM，8 至 96 kHz</small></div>
+<div id="audioStatus" class="caption" role="status"></div>
+<div id="preview" hidden>
+<canvas width="1440" height="160" id="wave" role="img" aria-label="当前声道的片段波形，按峰值缩放"></canvas>
+<div class="row"><strong id="clip"></strong><div class="row"><button id="play" class="primary" disabled>播放片段</button><button id="stop" disabled>停止</button></div></div>
+</div></div>
+<div style="overflow:auto"><table id="list"><thead><tr><th>鸟种学名</th><th>起点（秒）</th><th>终点（秒）</th><th>片段时长（秒）</th><th>复听</th></tr></thead><tbody id="rows"></tbody></table></div><p id="more" class="caption"></p>
 <details><summary>查看标签文本</summary><pre id="labels"></pre></details>
 <p class="caption">在 Audacity 中打开对应录音，再选择“文件 → 导入 → 标签”。片段时长包含允许间隔内的停顿，不能据此推断鸟实际鸣叫了多久。</p></section>
 <footer>Callmarks 0.1.0 · <a href="https://github.com/sqa2022/callmarks" target="_blank" rel="noopener noreferrer">源代码</a> · 示例数据为模拟记录。<details><summary>软件许可</summary><pre class="license">@LICENSE@</pre></details></footer>
@@ -40,9 +50,12 @@ td:first-child{font:italic 19px Georgia,serif}#help{background:#f6f6f6;border-le
 const cm=(()=>{
 @LIB@
 })();
+@AUDIO@
 const $=id=>document.getElementById(id), sample=@EXAMPLE@;
+const player=createPlayer($,wav);
 let tracks=[], labels='', timer;
 function clearResults(){
+ player.cancel();$('audioBox').hidden=true;
  $('log').disabled=true;$('fitResult').textContent='';$('rows').replaceChildren();$('labels').textContent='';$('list').hidden=true;
  $('help').hidden=true;$('error').hidden=true;$('save').disabled=true;
  $('count').textContent='复听片段';$('more').textContent='';labels='';
@@ -66,12 +79,17 @@ function refresh(){
    for(const value of [name,a,b,(Number(b)-Number(a)).toFixed(6)]){
       const cell=document.createElement('td');cell.textContent=value;tr.append(cell)
    }
-   $('rows').append(tr);
+   const action=document.createElement('td'),button=document.createElement('button');
+   button.disabled=true;button.textContent='波形';
+   button.setAttribute('aria-label','查看 '+name+' 第 '+Number(a)+' 至 '+Number(b)+' 秒的波形');
+   button.onclick=()=>player.view(line);action.append(button);tr.append(action);$('rows').append(tr);
  }
+ if(lines.length)player.bind(file,Number(n));
  $('more').textContent=lines.length>200?'页面预览前 200 条，下载文件包含全部标注。':'';
  $('labels').textContent=lines.slice(0,200).join('\n');
 }
 function load(){
+ player.clear();
  clearTimeout(timer);clearResults();const text=$('input').value,prev=$('track').selectedOptions[0]?.textContent;
  $('track').replaceChildren();tracks=[];
  const result=cm.recordings(text);
@@ -88,13 +106,14 @@ function reset(){
  $('seconds').value='5';$('input').value=sample;$('file').value='';load();
 }
 $('reset').onclick=reset;$('input').oninput=()=>{
- clearTimeout(timer);clearResults();tracks=[];$('track').replaceChildren();
- $('source').textContent='自定义检测表';timer=setTimeout(load,180)
+ clearTimeout(timer);player.clear();clearResults();tracks=[];$('track').replaceChildren();
+ $('file').value='';$('source').textContent='自定义检测表';timer=setTimeout(load,180)
 };
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
+ clearTimeout(timer);player.clear();clearResults();tracks=[];$('track').replaceChildren();
  try{let text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if($('file').files[0]!==f)return;$('input').value=text;$('source').textContent=f.name;load()}
- catch{error('文件读取失败，请选择 UTF-8 编码的 Raven 表或 CSV 文件。')}
+ catch{if($('file').files[0]===f)error('文件读取失败，请选择 UTF-8 编码的 Raven 表或 CSV 文件。')}
 };
 for(const id of ['track','cut','gap'])$(id).oninput=refresh;
 function download(text,name){

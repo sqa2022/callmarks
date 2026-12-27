@@ -20,5 +20,6 @@ jobs:
       - run: moon build --target js --release bridge
       - run: node tools/test-cli.mjs
       - run: node tools/build-web.mjs
+      - run: node tools/test-wav.mjs
       - run: moon fmt && git diff --exit-code
       - run: python3 tools/check-release.py

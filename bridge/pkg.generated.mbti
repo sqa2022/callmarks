@@ -4,6 +4,8 @@ package "sqa2022/callmarks/bridge"
 // Values
 pub fn budget(String, Int32) -> String
 
+pub fn frames(String, Int32, Int32) -> String
+
 pub fn logbook(String, Double, Int32) -> String
 
 pub fn recordings(String) -> String

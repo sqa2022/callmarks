@@ -14,6 +14,8 @@ pub fn excerpt(Array[Mark], from_us~ : Int64, to_us~ : Int64) -> String raise In
 
 pub fn fit_budget(Array[Detection], limit_us~ : Int64) -> Budget? raise InvalidData
 
+pub fn frame_range(start_us~ : Int64, end_us~ : Int64, sample_rate~ : Int32, frames~ : Int32) -> (Int32, Int32) raise InvalidData
+
 pub fn listen(Array[Clip], recording~ : String, length_us~ : Int64, channel? : Int32, before_us? : Int64, after_us? : Int64) -> Array[Passage] raise InvalidData
 
 pub fn read_audacity(String) -> Array[Mark] raise InvalidData
