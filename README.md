@@ -76,6 +76,10 @@ Read standard Audacity time labels via `read_audacity(text)`, including unlabell
 
 `review_log(rows, min_confidence=0.5, gap_us=250000L)` returns a tab-separated log of every surviving clip. The covered and gap columns separate evidence from the intervening silence. The last column lists one-based positions in the input detection array in playback order, excluding headers and blank lines. Recording and species strings starting with a spreadsheet formula marker or apostrophe get a leading apostrophe in this report only.
 
+## Work within a listening budget
+
+For ten minutes of review, call `fit_budget(rows, limit_us=600000000L)`. The result gives the lowest observed confidence threshold that fits, the time to play the raw windows and the count retained. Playback counts overlapping species once on each recording and channel and excludes padding and silent gaps. Equal scores stay together. If the highest score group is already too long, the result is `None`.
+
 ## Format references
 
 - [BirdNET Analyzer’s description of the combined Raven table](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/docs/usage/gui.rst)

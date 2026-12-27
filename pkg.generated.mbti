@@ -12,6 +12,8 @@ pub fn audacity(Array[Clip], recording~ : String, channel? : Int32) -> String ra
 
 pub fn excerpt(Array[Mark], from_us~ : Int64, to_us~ : Int64) -> String raise InvalidData
 
+pub fn fit_budget(Array[Detection], limit_us~ : Int64) -> Budget? raise InvalidData
+
 pub fn listen(Array[Clip], recording~ : String, length_us~ : Int64, channel? : Int32, before_us? : Int64, after_us? : Int64) -> Array[Passage] raise InvalidData
 
 pub fn read_audacity(String) -> Array[Mark] raise InvalidData
@@ -42,6 +44,13 @@ pub(all) struct Agreement {
   marked_only_us : Int64
   points_covered : Int32
   points_missed : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Budget {
+  cutoff : Double
+  playback_us : Int64
+  windows : Int32
 }
 
 #derive(Eq, @debug.Debug)

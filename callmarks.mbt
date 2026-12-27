@@ -58,6 +58,18 @@ fn key_cmp(a : Detection, b : Detection) -> Int32 {
 }
 
 ///|
+fn validate_detection(d : Detection, i : Int32) -> Unit raise InvalidData {
+  guard valid_name(d.recording) &&
+    valid_name(d.species) &&
+    d.channel > 0 &&
+    d.start_us >= 0L &&
+    d.end_us > d.start_us &&
+    probability(d.confidence) else {
+    raise BadWindow(i)
+  }
+}
+
+///|
 /// Group by recording, channel and species before joining windows.
 /// min_confidence is inclusive. gap_us=0 also joins touching windows.
 /// Invalid windows raise an error even when below the confidence cutoff.
@@ -70,14 +82,7 @@ pub fn review(
   guard gap_us >= 0L else { raise BadOption("gap_us") }
   let order : Array[Int32] = []
   for i, d in detections {
-    guard valid_name(d.recording) &&
-      valid_name(d.species) &&
-      d.channel > 0 &&
-      d.start_us >= 0L &&
-      d.end_us > d.start_us &&
-      probability(d.confidence) else {
-      raise BadWindow(i)
-    }
+    validate_detection(d, i)
     if d.confidence >= min_confidence {
       order.push(i)
     }
