@@ -24,6 +24,8 @@ pub fn read_table(String) -> Array[Detection] raise InvalidData
 
 pub fn review(Array[Detection], min_confidence? : Double, gap_us? : Int64) -> Array[Clip] raise InvalidData
 
+pub fn review_log(Array[Detection], min_confidence? : Double, gap_us? : Int64) -> String raise InvalidData
+
 // Errors
 #derive(@debug.Debug)
 pub(all) suberror InvalidData {

@@ -72,6 +72,10 @@ Read standard Audacity time labels via `read_audacity(text)`, including unlabell
 
 `agreement(rows, marks, recording="pond.wav", species="Parus major", min_confidence=0.5)` compares time covered by detections and manual regions, taking the union on each side to avoid double counting. Bridged gaps and playback padding never count as detections. A separate pair of counts tracks manual points inside and outside detections. Only interpret unmatched detector time as error if the recording was exhaustively annotated for that species.
 
+## Trace decisions back to the detector
+
+`review_log(rows, min_confidence=0.5, gap_us=250000L)` returns a tab-separated log of every surviving clip. The covered and gap columns separate evidence from the intervening silence. The last column lists one-based positions in the input detection array in playback order, excluding headers and blank lines. Recording and species strings starting with a spreadsheet formula marker or apostrophe get a leading apostrophe in this report only.
+
 ## Format references
 
 - [BirdNET Analyzer’s description of the combined Raven table](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/docs/usage/gui.rst)
