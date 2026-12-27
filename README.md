@@ -60,6 +60,10 @@ Use `read_csv(text)` for `BirdNET_CombinedTable.csv` and individual CSV exports.
 
 `read_table(text)` selects the Raven reader for a tab-separated header and CSV otherwise. Both readers reject malformed rows with a physical line number.
 
+## Listen once across species
+
+`listen(clips, recording="pond.wav", length_us=60000000L, before_us=500000L, after_us=1000000L)` produces a playback queue. It adds context within the file bounds and combines passages that overlap or touch, even for different species. Each passage keeps indices into the original clips for display. An event extending beyond the known recording length is reported as an error.
+
 ## Format references
 
 - [BirdNET Analyzer’s description of the combined Raven table](https://github.com/birdnet-team/BirdNET-Analyzer/blob/6c58a8607f79b2af3e1e78c5966ae1a8148a7c7b/docs/usage/gui.rst)
