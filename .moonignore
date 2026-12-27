@@ -1,0 +1,9 @@
+# Local development instructions and scratch files do not belong in a release.
+AGENTS.md
+.work/
+.env
+.env.*
+*.local
+*.wav
+*.flac
+*.mp3
